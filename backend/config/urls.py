@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 
 # group similar urls (/api/)
 urlpatterns = [
@@ -23,5 +25,12 @@ urlpatterns = [
     path("", include("accounts.urls")), # account related urls (api/register, api/profile).
     path("", include("accounts.token_urls")), # token related urls (api/token, api/refresh, api/verify).
     path("", include("profiles.urls")),
+    path("", include("posts.urls")),
     path("", include("connections.urls")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )

@@ -6,17 +6,8 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Register from "./components/Register";
-import ProfileSetup from "./components/ProfileSetup";
-import Dashboard from "./components/Dashboard";
-import Network from "./components/Network";
-
-function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("access");
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-}
+import TestPage from "./components/TestPage";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 function LandingPage() {
   return (
@@ -37,38 +28,9 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route
-          path="/profile-setup"
-          element={
-            <ProtectedRoute>
-              <ProfileSetup />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/network"
-          element={
-            <ProtectedRoute>
-              <Network />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/testpage"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/testpage" element={<TestPage />} />
+        </Route>
       </Routes>
     </div>
   );

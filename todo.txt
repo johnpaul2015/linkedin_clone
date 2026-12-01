@@ -1,0 +1,9 @@
+30/11/26 (Monday):
+[] create a project 'README'.
+[] create 'posts' app and its associated models, urls, serializers and views.
+[] complete profile page (testpage).
+
+[] ask about 'accountability partner'.
+[] ask if the classes used in views.py are appropriate.
+[] ask what can we do to make the development of this project faster.
+[] discuss color theme with teacher/sir.

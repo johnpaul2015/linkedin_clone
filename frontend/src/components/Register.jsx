@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:8000/api";
+import { API_URL } from "../api/config";
 
 function Register() {
   const navigate = useNavigate();

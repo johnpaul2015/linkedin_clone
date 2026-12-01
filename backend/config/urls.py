@@ -26,7 +26,6 @@ urlpatterns = [
     path("", include("accounts.token_urls")), # token related urls (api/token, api/refresh, api/verify).
     path("", include("profiles.urls")),
     path("", include("posts.urls")),
-    path("", include("connections.urls")),
 ]
 
 if settings.DEBUG:

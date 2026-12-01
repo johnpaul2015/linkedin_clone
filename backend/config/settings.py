@@ -44,7 +44,6 @@ INSTALLED_APPS = [
     "accounts",
     "profiles",
     "posts",
-    "connections",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

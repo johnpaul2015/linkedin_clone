@@ -12,18 +12,92 @@ function Login() {
   });
 
   const [errorMsg, setErrorMsg] = useState("");
+  const [profileCheckFailed, setProfileCheckFailed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleOnChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
+  const checkProfileAndRedirect = async (accessToken) => {
+    try {
+      const profileRes = await fetch(`${API_URL}/profile/me/`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (profileRes.status === 401 || profileRes.status === 403) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        setProfileCheckFailed(false);
+        setErrorMsg("Your session has expired or is invalid. Please log in again.");
+        return;
+      }
+
+      if (!profileRes.ok) {
+        setProfileCheckFailed(true);
+        setErrorMsg(`Logged in, but unable to check your profile status (HTTP ${profileRes.status}). Please try again.`);
+        return;
+      }
+
+      let profileData = null;
+      try {
+        profileData = await profileRes.json();
+      } catch {
+        setProfileCheckFailed(true);
+        setErrorMsg("Received an invalid profile response from the server. Please try again.");
+        return;
+      }
+
+      if (!Array.isArray(profileData)) {
+        setProfileCheckFailed(true);
+        setErrorMsg("Unexpected profile format received from the server. Please try again.");
+        return;
+      }
+
+      setProfileCheckFailed(false);
+      setForm({ email: "", password: "" });
+
+      if (profileData.length === 0) {
+        navigate("/profile-setup", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
+    } catch {
+      setProfileCheckFailed(true);
+      setErrorMsg("Logged in, but failed to reach the server to verify your profile. Please check your connection and try again.");
+    }
+  };
+
+  const handleRetryProfileCheck = async () => {
+    if (loading) return;
+    const token = localStorage.getItem("access");
+    if (!token) {
+      setProfileCheckFailed(false);
+      setErrorMsg("Authentication token is missing. Please log in again.");
+      return;
+    }
+
+    setErrorMsg("");
+    setLoading(true);
+    try {
+      await checkProfileAndRedirect(token);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmitHandler = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
     setErrorMsg("");
+    setProfileCheckFailed(false);
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/token/`, {
+      const res = await fetch(`${API_URL}/token/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -32,49 +106,36 @@ function Login() {
         }),
       });
 
-      const data = await res.json();
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
       if (!res.ok) {
         let msg = "Invalid email or password.";
         if (typeof data === "object" && data !== null) {
-          msg = Object.values(data).flat().join(" ");
+          const parsed = Object.values(data).flat().join(" ");
+          if (parsed) msg = parsed;
         }
         setErrorMsg(msg);
-        setLoading(false);
         return;
       }
 
-      // Store tokens exactly as currently implemented
-      localStorage.setItem("access", data.access);
-      localStorage.setItem("refresh", data.refresh);
-
-      // Check whether user already has a profile via /api/profiles/me/
-      try {
-        const profileRes = await fetch(`${API_BASE}/api/profiles/me/`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${data.access}`,
-          },
-        });
-
-        if (profileRes.ok) {
-          const profileData = await profileRes.json();
-          // If response is an empty array, navigate to profile setup
-          if (Array.isArray(profileData) && profileData.length === 0) {
-            navigate("/profile-setup");
-          } else {
-            // User already has a profile, navigate to dashboard
-            navigate("/dashboard");
-          }
-        } else {
-          // If profile check returns an error status, keep tokens and navigate to dashboard
-          navigate("/dashboard");
-        }
-      } catch (profileErr) {
-        // If network issue during profile check, keep tokens and navigate to dashboard
-        navigate("/dashboard");
+      if (!data?.access) {
+        setErrorMsg("Authentication failed: access token missing in server response.");
+        return;
       }
-    } catch (err) {
+
+      // Store tokens
+      localStorage.setItem("access", data.access);
+      if (data.refresh) {
+        localStorage.setItem("refresh", data.refresh);
+      }
+
+      await checkProfileAndRedirect(data.access);
+    } catch {
       setErrorMsg("Failed to connect to the server. Please check your connection.");
     } finally {
       setLoading(false);
@@ -102,8 +163,18 @@ function Login() {
 
         {/* Error Feedback Banner */}
         {errorMsg && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg text-center">
-            {errorMsg}
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg text-center space-y-2">
+            <p>{errorMsg}</p>
+            {profileCheckFailed && (
+              <button
+                type="button"
+                onClick={handleRetryProfileCheck}
+                disabled={loading}
+                className="text-xs font-semibold text-[#0A66C2] hover:underline disabled:opacity-50"
+              >
+                {loading ? "Retrying..." : "Retry profile check"}
+              </button>
+            )}
           </div>
         )}
 

@@ -9,7 +9,7 @@ const TestPage = () => {
   const nav = useNavigate();
 
   const fetchProfileInfo = async () => {
-    const resp = await fetch(`${API_URL}/profiles/me/`, {
+    const resp = await fetch(`${API_URL}/profile/me/`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -17,13 +17,18 @@ const TestPage = () => {
       }
     });
 
-    const data = await resp.json();
-
     if (!resp.ok) {
+      if (resp.status === 401) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        nav("/login");
+        return;
+      }
       alert("An error occured!");
       return;
     }
 
+    const data = await resp.json();
     setProfileInfo(data[0]);
     console.log(data[0]);
   };
@@ -34,6 +39,7 @@ const TestPage = () => {
 
   const logout = () => {
     localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
     nav("/login"); // can't we remove this line?
   }
 

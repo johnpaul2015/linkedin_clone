@@ -1,8 +1,8 @@
 from django.urls import path
 from .views import (
-    PostCreateView,
+    PostListCreateView,
 )
 
 urlpatterns = [
-    path("api/posts/me/", PostCreateView.as_view(), name="post-create-view"),
+    path("api/posts/me/", PostListCreateView.as_view(), name="post-create-view"),
 ]

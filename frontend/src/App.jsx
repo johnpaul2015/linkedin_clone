@@ -6,7 +6,9 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Register from "./components/Register";
-import TestPage from "./components/TestPage";
+import ProfileSetup from "./components/ProfileSetup";
+import Dashboard from "./components/Dashboard";
+import Network from "./components/Network";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function LandingPage() {
@@ -29,8 +31,11 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/testpage" element={<TestPage />} />
+          <Route path="/profile-setup" element={<ProfileSetup />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/network" element={<Network />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );
